@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资产管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --morandi-blue: #B8C4D2;
+            --morandi-green: #A8B8A8;
+            --morandi-pink: #D4B8C4;
+            --morandi-gray: #C4C4C4;
+            --morandi-beige: #D4C4B8;
+            --morandi-lavender: #C4B8D4;
+            --morandi-sage: #B8D4C4;
+            --morandi-coral: #D4B8B8;
+            --text-dark: #4A4A4A;
+            --text-light: #8A8A8A;
+            --bg-light: #F5F5F5;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #F5F5F5 0%, #E8E8E8 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: var(--text-dark);
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1em;
+        }
+
+        .login-section {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .login-section.hidden {
+            display: none;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .login-form input {
+            padding: 12px 20px;
+            border: 2px solid var(--morandi-blue);
+            border-radius: 8px;
+            font-size: 1em;
+            width: 250px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .login-form input:focus {
+            border-color: var(--morandi-green);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--morandi-green);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #98A898;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(168, 184, 168, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--morandi-blue);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            background: #A8B4C2;
+        }
+
+        .btn-danger {
+            background: var(--morandi-coral);
+            color: var(--white);
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.visible {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--morandi-green);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--morandi-gray);
+            border-radius: 8px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+            background: var(--white);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--morandi-green);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .asset-inputs {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .asset-category {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--morandi-blue);
+        }
+
+        .sub-asset-input {
+            margin-bottom: 12px;
+        }
+
+        .sub-asset-input label {
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--morandi-gray);
+        }
+
+        th {
+            background: var(--bg-light);
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.9em;
+        }
+
+        td {
+            font-size: 0.95em;
+        }
+
+        tr:hover {
+            background: var(--bg-light);
+        }
+
+        .positive {
+            color: #7CB87C;
+            font-weight: 600;
+        }
+
+        .negative {
+            color: #D47C7C;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .total-assets {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--morandi-green);
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-light) 0%, var(--white) 100%);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: var(--morandi-blue);
+            border-radius: 12px;
+            margin-bottom: 25px;
+            color: var(--white);
+        }
+
+        .user-info span {
+            font-size: 1.1em;
+        }
+
+        .account-management {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--morandi-gray);
+        }
+
+        .account-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .account-tag {
+            background: var(--morandi-blue);
+            color: var(--white);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .account-tag .remove {
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .account-tag .remove:hover {
+            opacity: 1;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--morandi-gray);
+            padding-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1em;
+            color: var(--text-light);
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .tab.active {
+            background: var(--morandi-green);
+            color: var(--white);
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--bg-light);
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .chart-tab {
+            padding: 8px 16px;
+            border: 2px solid var(--morandi-blue);
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            color: var(--text-dark);
+            transition: all 0.3s;
+        }
+
+        .chart-tab.active {
+            background: var(--morandi-blue);
+            color: var(--white);
+        }
+
+        .chart-tab:hover:not(.active) {
+            background: var(--bg-light);
+        }
+
+        .chart-section {
+            display: none;
+        }
+
+        .chart-section.active {
+            display: block;
+        }
+
+        .percentage-display {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .target-input {
+            display: inline-block;
+            width: 80px;
+            padding: 4px 8px;
+            border: 1px solid var(--morandi-gray);
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-form {
+                flex-direction: column;
+            }
+            
+            .login-form input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 个人资产管理系统</h1>
+            <p class="subtitle">科学管理财富，实现资产增值</p>
+        </header>
+
+        <div class="login-section" id="loginSection">
+            <h2 style="margin-bottom: 20px;">用户登录</h2>
+            <div class="login-form">
+                <input type="text" id="username" placeholder="请输入用户名">
+                <input type="password" id="password" placeholder="请输入密码">
+                <button class="btn btn-primary" onclick="login()">登录</button>
+                <button class="btn btn-secondary" onclick="register()">注册</button>
+            </div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div class="user-info">
+                <span id="welcomeMessage">欢迎回来</span>
+                <button class="btn btn-danger" onclick="logout()" style="padding: 8px 20px; font-size: 0.9em;">退出登录</button>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <h2 class="card-title">资产录入</h2>
+                    <div class="form-group">
+                        <label>记录日期</label>
+                        <input type="date" id="recordDate">
+                    </div>
+                    <div class="form-group">
+                        <label>选择账户</label>
+                        <select id="accountSelect">
+                            <option value="">请选择账户</option>
+                        </select>
+                    </div>
+
+                    <div class="asset-inputs">
+                        <div class="asset-category">活钱储备</div>
+                        <div class="sub-asset-input">
+                            <label>储蓄存款</label>
+                            <input type="number" id="savings" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="savingsFixed" checked>
+                                <label for="savingsFixed">固定金额</label>
+                                <input type="number" class="target-input" id="savingsTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>生活费</label>
+                            <input type="number" id="livingExpense" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="livingExpenseFixed" checked>
+                                <label for="livingExpenseFixed">固定金额</label>
+                                <input type="number" class="target-input" id="livingExpenseTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="asset-inputs">
+                        <div class="asset-category">稳健投资</div>
+                        <div class="sub-asset-input">
+                            <label>稳健理财</label>
+                            <input type="number" id="stableFinance" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="stableFinanceFixed" checked>
+                                <label for="stableFinanceFixed">固定金额</label>
+                                <input type="number" class="target-input" id="stableFinanceTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>债券型基金</label>
+                            <input type="number" id="bondFund" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="bondFundFixed" checked>
+                                <label for="bondFundFixed">固定金额</label>
+                                <input type="number" class="target-input" id="bondFundTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="asset-inputs">
+                        <div class="asset-category">进取投资</div>
+                        <div class="sub-asset-input">
+                            <label>境内权益 - 成长型</label>
+                            <input type="number" id="growthEquity" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="growthEquityFixed">
+                                <label for="growthEquityFixed">固定金额</label>
+                                <input type="number" class="target-input" id="growthEquityTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>境内权益 - 价值型</label>
+                            <input type="number" id="valueEquity" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="valueEquityFixed">
+                                <label for="valueEquityFixed">固定金额</label>
+                                <input type="number" class="target-input" id="valueEquityTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>境内权益 - 均衡型</label>
+                            <input type="number" id="balancedEquity" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="balancedEquityFixed">
+                                <label for="balancedEquityFixed">固定金额</label>
+                                <input type="number" class="target-input" id="balancedEquityTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>海外市场</label>
+                            <input type="number" id="overseasMarket" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="overseasMarketFixed">
+                                <label for="overseasMarketFixed">固定金额</label>
+                                <input type="number" class="target-input" id="overseasMarketTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                        <div class="sub-asset-input">
+                            <label>商品及其他</label>
+                            <input type="number" id="commodity" placeholder="金额" step="0.01">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="commodityFixed">
+                                <label for="commodityFixed">固定金额</label>
+                                <input type="number" class="target-input" id="commodityTarget" placeholder="目标%" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveRecord()" style="width: 100%;">保存记录</button>
+
+                    <div class="account-management">
+                        <h3 style="margin-bottom: 15px;">账户管理</h3>
+                        <div class="form-row">
+                            <input type="text" id="newAccountName" placeholder="新账户名称">
+                            <button class="btn btn-secondary" onclick="addAccount()">添加账户</button>
+                        </div>
+                        <div class="account-list" id="accountList"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">资产概览</h2>
+                    <div class="total-assets" id="totalAssets">
+                        总资产：¥0.00
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('table')">明细表格</button>
+                        <button class="tab" onclick="switchTab('chart')">图表分析</button>
+                    </div>
+
+                    <div id="tableSection">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>账户</th>
+                                    <th>活钱储备</th>
+                                    <th>稳健投资</th>
+                                    <th>进取投资</th>
+                                    <th>总计</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recordsTable">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="chartSection" style="display: none;">
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" onclick="switchChart('pie')">饼图</button>
+                            <button class="chart-tab" onclick="switchChart('bar')">柱状图</button>
+                            <button class="chart-tab" onclick="switchChart('line')">折线图</button>
+                        </div>
+                        <div class="chart-section active" id="pieChartSection">
+                            <div class="chart-container">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-section" id="barChartSection">
+                            <div class="chart-container">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-section" id="lineChartSection">
+                            <div class="chart-container">
+                                <canvas id="lineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let userData = {};
+        let records = [];
+        let accounts = [];
+        let pieChart = null;
+        let barChart = null;
+        let lineChart = null;
+
+        const morandiColors = [
+            'rgba(184, 196, 210, 0.8)',
+            'rgba(168, 184, 168, 0.8)',
+            'rgba(212, 184, 196, 0.8)',
+            'rgba(212, 196, 184, 0.8)',
+            'rgba(196, 184, 212, 0.8)',
+            'rgba(184, 212, 196, 0.8)',
+            'rgba(212, 184, 184, 0.8)',
+            'rgba(196, 196, 196, 0.8)'
+        ];
+
+        function init() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+            
+            const savedUsers = JSON.parse(localStorage.getItem('assetUsers') || '{}');
+            userData = savedUsers;
+        }
+
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+
+            if (userData[username] && userData[username].password === password) {
+                currentUser = username;
+                loadUserData();
+                showMainContent();
+            } else {
+                alert('用户名或密码错误');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+
+            if (userData[username]) {
+                alert('用户名已存在');
+                return;
+            }
+
+            userData[username] = {
+                password: password,
+                records: [],
+                accounts: ['默认账户'],
+                settings: {
+                    savingsTarget: 20,
+                    livingExpenseTarget: 10,
+                    stableFinanceTarget: 30,
+                    bondFundTarget: 20,
+                    growthEquityTarget: 10,
+                    valueEquityTarget: 5,
+                    balancedEquityTarget: 5,
+                    overseasMarketTarget: 5,
+                    commodityTarget: 5
+                }
+            };
+
+            saveUserData();
+            currentUser = username;
+            loadUserData();
+            showMainContent();
+            alert('注册成功！');
+        }
+
+        function logout() {
+            saveCurrentData();
+            currentUser = null;
+            records = [];
+            accounts = [];
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('mainContent').classList.remove('visible');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showMainContent() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('mainContent').classList.add('visible');
+            document.getElementById('welcomeMessage').textContent = `欢迎，${currentUser}`;
+            updateAccountSelect();
+            updateAccountList();
+            updateRecordsTable();
+            updateTotalAssets();
+            updateCharts();
+        }
+
+        function loadUserData() {
+            const userRecord = userData[currentUser];
+            records = userRecord.records || [];
+            accounts = userRecord.accounts || ['默认账户'];
+        }
+
+        function saveUserData() {
+            localStorage.setItem('assetUsers', JSON.stringify(userData));
+        }
+
+        function saveCurrentData() {
+            if (currentUser) {
+                userData[currentUser].records = records;
+                userData[currentUser].accounts = accounts;
+                saveUserData();
+            }
+        }
+
+        function addAccount() {
+            const accountName = document.getElementById('newAccountName').value.trim();
+            if (!accountName) {
+                alert('请输入账户名称');
+                return;
+            }
+
+            if (accounts.includes(accountName)) {
+                alert('账户已存在');
+                return;
+            }
+
+            accounts.push(accountName);
+            document.getElementById('newAccountName').value = '';
+            updateAccountSelect();
+            updateAccountList();
+            saveCurrentData();
+        }
+
+        function removeAccount(accountName) {
+            if (confirm(`确定要删除账户 "${accountName}" 吗？`)) {
+                accounts = accounts.filter(acc => acc !== accountName);
+                updateAccountSelect();
+                updateAccountList();
+                saveCurrentData();
+            }
+        }
+
+        function updateAccountSelect() {
+            const select = document.getElementById('accountSelect');
+            select.innerHTML = '<option value="">请选择账户</option>';
+            accounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account;
+                option.textContent = account;
+                select.appendChild(option);
+            });
+        }
+
+        function updateAccountList() {
+            const accountList = document.getElementById('accountList');
+            accountList.innerHTML = '';
+            accounts.forEach(account => {
+                const tag = document.createElement('div');
+                tag.className = 'account-tag';
+                tag.innerHTML = `
+                    ${account}
+                    <span class="remove" onclick="removeAccount('${account}')">✕</span>
+                `;
+                accountList.appendChild(tag);
+            });
+        }
+
+        function saveRecord() {
+            const recordDate = document.getElementById('recordDate').value;
+            const account = document.getElementById('accountSelect').value;
+
+            if (!recordDate || !account) {
+                alert('请选择日期和账户');
+                return;
+            }
+
+            const record = {
+                id: Date.now(),
+                date: recordDate,
+                account: account,
+                assets: {
+                    savings: parseFloat(document.getElementById('savings').value) || 0,
+                    livingExpense: parseFloat(document.getElementById('livingExpense').value) || 0,
+                    stableFinance: parseFloat(document.getElementById('stableFinance').value) || 0,
+                    bondFund: parseFloat(document.getElementById('bondFund').value) || 0,
+                    growthEquity: parseFloat(document.getElementById('growthEquity').value) || 0,
+                    valueEquity: parseFloat(document.getElementById('valueEquity').value) || 0,
+                    balancedEquity: parseFloat(document.getElementById('balancedEquity').value) || 0,
+                    overseasMarket: parseFloat(document.getElementById('overseasMarket').value) || 0,
+                    commodity: parseFloat(document.getElementById('commodity').value) || 0
+                },
+                fixed: {
+                    savings: document.getElementById('savingsFixed').checked,
+                    livingExpense: document.getElementById('livingExpenseFixed').checked,
+                    stableFinance: document.getElementById('stableFinanceFixed').checked,
+                    bondFund: document.getElementById('bondFundFixed').checked,
+                    growthEquity: document.getElementById('growthEquityFixed').checked,
+                    valueEquity: document.getElementById('valueEquityFixed').checked,
+                    balancedEquity: document.getElementById('balancedEquityFixed').checked,
+                    overseasMarket: document.getElementById('overseasMarketFixed').checked,
+                    commodity: document.getElementById('commodityFixed').checked
+                },
+                targets: {
+                    savings: parseFloat(document.getElementById('savingsTarget').value) || 0,
+                    livingExpense: parseFloat(document.getElementById('livingExpenseTarget').value) || 0,
+                    stableFinance: parseFloat(document.getElementById('stableFinanceTarget').value) || 0,
+                    bondFund: parseFloat(document.getElementById('bondFundTarget').value) || 0,
+                    growthEquity: parseFloat(document.getElementById('growthEquityTarget').value) || 0,
+                    valueEquity: parseFloat(document.getElementById('valueEquityTarget').value) || 0,
+                    balancedEquity: parseFloat(document.getElementById('balancedEquityTarget').value) || 0,
+                    overseasMarket: parseFloat(document.getElementById('overseasMarketTarget').value) || 0,
+                    commodity: parseFloat(document.getElementById('commodityTarget').value) || 0
+                }
+            };
+
+            records.push(record);
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            saveCurrentData();
+            updateRecordsTable();
+            updateTotalAssets();
+            updateCharts();
+            alert('记录保存成功！');
+        }
+
+        function deleteRecord(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                records = records.filter(r => r.id !== id);
+                saveCurrentData();
+                updateRecordsTable();
+                updateTotalAssets();
+                updateCharts();
+            }
+        }
+
+        function updateRecordsTable() {
+            const tbody = document.getElementById('recordsTable');
+            tbody.innerHTML = '';
+
+            records.forEach(record => {
+                const liquidAssets = record.assets.savings + record.assets.livingExpense;
+                const stableAssets = record.assets.stableFinance + record.assets.bondFund;
+                const aggressiveAssets = record.assets.growthEquity + record.assets.valueEquity + 
+                                        record.assets.balancedEquity + record.assets.overseasMarket + 
+                                        record.assets.commodity;
+                const total = liquidAssets + stableAssets + aggressiveAssets;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.account}</td>
+                    <td>¥${liquidAssets.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>¥${stableAssets.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>¥${aggressiveAssets.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td style="font-weight: 600;">¥${total.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteRecord(${record.id})" style="padding: 6px 12px; font-size: 0.85em;">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateTotalAssets() {
+            if (records.length === 0) {
+                document.getElementById('totalAssets').textContent = '总资产：¥0.00';
+                return;
+            }
+
+            const latestRecord = records[0];
+            const total = Object.values(latestRecord.assets).reduce((sum, value) => sum + value, 0);
+            document.getElementById('totalAssets').textContent = `总资产：¥${total.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        function calculateCategoryTotals() {
+            if (records.length === 0) {
+                return {
+                    liquid: 0,
+                    stable: 0,
+                    aggressive: 0,
+                    growthEquity: 0,
+                    valueEquity: 0,
+                    balancedEquity: 0,
+                    overseasMarket: 0,
+                    commodity: 0,
+                    savings: 0,
+                    livingExpense: 0,
+                    stableFinance: 0,
+                    bondFund: 0
+                };
+            }
+
+            const latest = records[0];
+            return {
+                liquid: latest.assets.savings + latest.assets.livingExpense,
+                stable: latest.assets.stableFinance + latest.assets.bondFund,
+                aggressive: latest.assets.growthEquity + latest.assets.valueEquity + 
+                           latest.assets.balancedEquity + latest.assets.overseasMarket + 
+                           latest.assets.commodity,
+                growthEquity: latest.assets.growthEquity,
+                valueEquity: latest.assets.valueEquity,
+                balancedEquity: latest.assets.balancedEquity,
+                overseasMarket: latest.assets.overseasMarket,
+                commodity: latest.assets.commodity,
+                savings: latest.assets.savings,
+                livingExpense: latest.assets.livingExpense,
+                stableFinance: latest.assets.stableFinance,
+                bondFund: latest.assets.bondFund
+            };
+        }
+
+        function updateCharts() {
+            updatePieChart();
+            updateBarChart();
+            updateLineChart();
+        }
+
+        function updatePieChart() {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+            const totals = calculateCategoryTotals();
+            const total = totals.liquid + totals.stable + totals.aggressive;
+
+            if (pieChart) {
+                pieChart.destroy();
+            }
+
+            pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['活钱储备', '稳健投资', '进取投资'],
+                    datasets: [{
+                        data: [totals.liquid, totals.stable, totals.aggressive],
+                        backgroundColor: [
+                            morandiColors[0],
+                            morandiColors[1],
+                            morandiColors[3]
+                        ],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 12,
+                                    family: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.parsed;
+                                    const percentage = ((value / total) * 100).toFixed(2);
+                                    return `${context.label}: ¥${value.toLocaleString('zh-CN', {minimumFractionDigits: 2})} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateBarChart() {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            const totals = calculateCategoryTotals();
+
+            if (barChart) {
+                barChart.destroy();
+            }
+
+            barChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['储蓄存款', '生活费', '稳健理财', '债券基金', '成长型', '价值型', '均衡型', '海外市场', '商品及其他'],
+                    datasets: [{
+                        label: '资产金额',
+                        data: [
+                            totals.savings,
+                            totals.livingExpense,
+                            totals.stableFinance,
+                            totals.bondFund,
+                            totals.growthEquity,
+                            totals.valueEquity,
+                            totals.balancedEquity,
+                            totals.overseasMarket,
+                            totals.commodity
+                        ],
+                        backgroundColor: morandiColors,
+                        borderColor: morandiColors.map(c => c.replace('0.8', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `¥${context.parsed.y.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toLocaleString('zh-CN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLineChart() {
+            const ctx = document.getElementById('lineChart').getContext('2d');
+            
+            if (records.length === 0) {
+                if (lineChart) {
+                    lineChart.destroy();
+                    lineChart = null;
+                }
+                return;
+            }
+
+            const sortedRecords = [...records].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const dates = sortedRecords.map(r => r.date);
+            
+            const liquidData = sortedRecords.map(r => r.assets.savings + r.assets.livingExpense);
+            const stableData = sortedRecords.map(r => r.assets.stableFinance + r.assets.bondFund);
+            const aggressiveData = sortedRecords.map(r => 
+                r.assets.growthEquity + r.assets.valueEquity + r.assets.balancedEquity + 
+                r.assets.overseasMarket + r.assets.commodity
+            );
+            const totalData = sortedRecords.map(r => 
+                Object.values(r.assets).reduce((sum, value) => sum + value, 0)
+            );
+
+            if (lineChart) {
+                lineChart.destroy();
+            }
+
+            lineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: '活钱储备',
+                            data: liquidData,
+                            borderColor: morandiColors[0],
+                            backgroundColor: morandiColors[0],
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: '稳健投资',
+                            data: stableData,
+                            borderColor: morandiColors[1],
+                            backgroundColor: morandiColors[1],
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: '进取投资',
+                            data: aggressiveData,
+                            borderColor: morandiColors[3],
+                            backgroundColor: morandiColors[3],
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: '总资产',
+                            data: totalData,
+                            borderColor: morandiColors[2],
+                            backgroundColor: morandiColors[2],
+                            tension: 0.4,
+                            fill: false,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ¥${context.parsed.y.toLocaleString('zh-CN', {minimumFractionDigits: 2})}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toLocaleString('zh-CN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'table') {
+                document.getElementById('tableSection').style.display = 'block';
+                document.getElementById('chartSection').style.display = 'none';
+            } else {
+                document.getElementById('tableSection').style.display = 'none';
+                document.getElementById('chartSection').style.display = 'block';
+                updateCharts();
+            }
+        }
+
+        function switchChart(chartType) {
+            const tabs = document.querySelectorAll('.chart-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.chart-section').forEach(s => s.classList.remove('active'));
+
+            if (chartType === 'pie') {
+                document.getElementById('pieChartSection').classList.add('active');
+            } else if (chartType === 'bar') {
+                document.getElementById('barChartSection').classList.add('active');
+            } else {
+                document.getElementById('lineChartSection').classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        document.addEventListener('beforeunload', function() {
+            saveCurrentData();
+        });
+    </script>
+</body>
+</html>
